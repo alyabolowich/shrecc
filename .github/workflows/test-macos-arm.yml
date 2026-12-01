@@ -34,3 +34,6 @@ jobs:
 
       - name: Run tests
         run: python -m pytest
+
+      - name: Run example script for macOS
+        run: python -m test_macos_arm.py
