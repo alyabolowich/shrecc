@@ -11,9 +11,30 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-from pypardiso import spsolve
+
 from scipy.linalg import block_diag
 from scipy.sparse import coo_array, csc_matrix, csr_matrix, identity
+
+def solve_sparse(A, b, *, backend="auto"):
+    """Solve A x = b using Pardiso when requested/available, else SciPy."""
+    if backend not in {"auto", "pardiso", "scipy"}:
+        raise ValueError("backend must be 'auto', 'pardiso', or 'scipy'")
+
+    if backend in {"auto", "pardiso"}:
+        try:
+            from pypardiso import spsolve as pardiso_spsolve
+        except ImportError:
+            if backend == "pardiso":
+                raise ImportError(
+                    "The Pardiso backend was requested, but pypardiso is not "
+                    "installed. Install the 'pardiso' extra or use backend='scipy'."
+                )
+        else:
+            return pardiso_spsolve(A, b)
+
+    from scipy.sparse.linalg import spsolve
+    return spsolve(A, b)
+
 
 from shrecc.result_store import (
     load_pickle as load_from_pickle,
@@ -284,7 +305,7 @@ def calculate_results(year, n_c, n_p, t_index, Z_net, Z_load, data_dir):
         x_t[x_t == 0] = 1  # prevent division by zero
         A_t_sparse = csr_matrix(Z_t / x_t)
         M = csr_matrix(I) - A_t_sparse
-        X = spsolve(M, identity(I.shape[0], format="csc", dtype="float64").toarray())
+        X = solve_sparse(M, identity(I.shape[0], format="csc", dtype="float64").toarray())
         results[t] = csr_matrix(X)
 
     def apply_load_losses(Z_load, loss_factor=0.965):

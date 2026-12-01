@@ -618,7 +618,7 @@ def test_calculate_results_basic(calculate_results_setup):
     pd.testing.assert_frame_equal(results_load, expected_load)
 
 
-@patch("shrecc._legacy_treatment.spsolve")
+@patch("shrecc._legacy_treatment.solve_sparse")
 def test_calculate_results_loads_existing_pickles(
     mock_spsolve, calculate_results_setup
 ):

@@ -1,0 +1,36 @@
+name: Test on macOS ARM
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check runner architecture
+        run: |
+          python -c "import platform; print(platform.machine()); assert platform.machine() in ('arm64', 'aarch64')"
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install pytest pytest-cov
+
+      - name: Check pypardiso is not installed
+        run: |
+          python -c "import importlib.util; assert importlib.util.find_spec('pypardiso') is None"
+
+      - name: Run tests
+        run: python -m pytest

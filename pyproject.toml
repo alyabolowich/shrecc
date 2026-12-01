@@ -92,6 +92,9 @@ docs = [
     "sphinx-notfound-page>=1.1.0",
     "myst-nb>=1.2.0",
 ]
+pardiso = [
+    "pypardiso",
+]
 
 [tool.setuptools]
 include-package-data = true
