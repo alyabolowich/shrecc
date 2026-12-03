@@ -8,6 +8,9 @@ on:
 jobs:
   test:
     runs-on: macos-15
+    env:
+      ACTIONS_RUNNER_FORCED_INTERNAL_NODE_VERSION: node24
+      ACTIONS_RUNNER_FORCE_ACTIONS_NODE_VERSION: node24
 
     steps:
       - name: Check out repository
