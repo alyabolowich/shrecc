@@ -8,10 +8,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-24.04-arm
-    env:
-      ACTIONS_RUNNER_FORCED_INTERNAL_NODE_VERSION: node24
-      ACTIONS_RUNNER_FORCE_ACTIONS_NODE_VERSION: node24
-
+    env: FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
